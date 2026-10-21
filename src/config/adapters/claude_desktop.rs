@@ -804,7 +804,7 @@ mod tests {
                 "claude-fable-5-1",
                 "claude-opus-5-5",
                 "claude-sonnet-5-5",
-                "claude-haiku-4-5-20251001"
+                "claude-haiku-5-5"
             ]
         );
         assert_eq!(
@@ -816,7 +816,7 @@ mod tests {
                 "Claude Fable 5.1",
                 "Claude Opus 5.5",
                 "Claude Sonnet 5.5",
-                "Claude Haiku 4.5"
+                "Claude Haiku 5.5"
             ]
         );
         assert!(models.iter().all(|model| model["supports1m"] == false));

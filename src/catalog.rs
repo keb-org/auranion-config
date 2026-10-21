@@ -32,7 +32,7 @@ pub struct Model {
 pub const FABLE_MODEL: &str = "claude-fable-5-1";
 pub const OPUS_MODEL: &str = "claude-opus-5-5";
 pub const SONNET_MODEL: &str = "claude-sonnet-5-5";
-pub const HAIKU_MODEL: &str = "claude-haiku-4-5-20251001";
+pub const HAIKU_MODEL: &str = "claude-haiku-5-5";
 
 pub const CODEX_DEFAULT_MODEL: &str = "gpt-6-astra";
 
@@ -51,7 +51,7 @@ pub const CLAUDE_DESKTOP_MODELS: &[(&str, &str)] = &[
     ("claude-fable-5-1", "Claude Fable 5.1"),
     ("claude-opus-5-5", "Claude Opus 5.5"),
     ("claude-sonnet-5-5", "Claude Sonnet 5.5"),
-    ("claude-haiku-4-5-20251001", "Claude Haiku 4.5"),
+    ("claude-haiku-5-5", "Claude Haiku 5.5"),
 ];
 
 pub const CODEX_DESKTOP_MODELS: &[&str] =
@@ -227,7 +227,7 @@ mod tests {
         assert_eq!(FABLE_MODEL, "claude-fable-5-1");
         assert_eq!(OPUS_MODEL, "claude-opus-5-5");
         assert_eq!(SONNET_MODEL, "claude-sonnet-5-5");
-        assert_eq!(HAIKU_MODEL, "claude-haiku-4-5-20251001");
+        assert_eq!(HAIKU_MODEL, "claude-haiku-5-5");
         assert_eq!(
             CLAUDE_DESKTOP_MODELS
                 .iter()
