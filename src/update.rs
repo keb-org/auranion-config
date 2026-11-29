@@ -54,12 +54,12 @@ pub(super) fn run(background: bool) -> Result<()> {
     );
     // Enable scheduler after successful update for users upgrading from old versions.
     // Already holds update.lock; check disabled marker and install directly.
-    if result.is_ok() && !data.join(DISABLED).try_exists()? {
-        if let Err(error) = schedule::install(&executable) {
-            if !background {
-                eprintln!("Auto-update scheduler setup failed: {error:#}");
-            }
-        }
+    if result.is_ok()
+        && !data.join(DISABLED).try_exists()?
+        && let Err(error) = schedule::install(&executable)
+        && !background
+    {
+        eprintln!("Auto-update scheduler setup failed: {error:#}");
     }
     result
 }

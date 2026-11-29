@@ -1,7 +1,6 @@
 use anyhow::{Context, Result};
 use std::{fs, io::Write, path::PathBuf};
 
-
 /// Plain file storage for API key on all platforms. Stored mode 0600 in user data dir.
 /// Trade security for simplicity: no system keyring, no password prompts.
 fn credentials_path() -> PathBuf {
@@ -17,7 +16,11 @@ pub(super) fn load() -> Result<Option<String>> {
     match fs::read_to_string(credentials_path()) {
         Ok(key) => {
             let trimmed = key.trim().to_string();
-            Ok(if trimmed.is_empty() { None } else { Some(trimmed) })
+            Ok(if trimmed.is_empty() {
+                None
+            } else {
+                Some(trimmed)
+            })
         }
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(None),
         Err(error) => Err(error).context("read Auranion API key from credentials file"),

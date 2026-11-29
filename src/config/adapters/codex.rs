@@ -9,7 +9,7 @@ use toml_edit::{Array, DocumentMut, Item, Table, TableLike, value};
 
 #[cfg(test)]
 use crate::catalog::CODEX_DESKTOP_MODELS;
-use crate::catalog::{CODEX_DEFAULT_MODEL, CODEX_MODELS};
+use crate::catalog::{CODEX_DEFAULT_MODEL, CODEX_MODELS, RETIRED_CODEX_SLUGS};
 
 use super::super::{
     BASE_URL,
@@ -562,7 +562,7 @@ fn patch_catalog(path: &Path, state: &State) -> Result<Value> {
         .iter()
         .filter_map(|entry| entry.get("slug").and_then(Value::as_str))
         .chain(CODEX_MODELS.iter().map(|model| model.codex_desktop_alias))
-        .chain(["gpt-5.5"])
+        .chain(RETIRED_CODEX_SLUGS.iter().copied())
         .collect::<Vec<_>>();
     let models = root
         .entry("models")
@@ -720,7 +720,31 @@ fn is_legacy_subagent(document: &DocumentMut) -> bool {
         .and_then(Item::as_table)
         .is_some_and(|subagent| {
             subagent.get("description").and_then(Item::as_str) == Some("Auranion subagent")
-                && subagent.get("model").and_then(Item::as_str) == Some(CODEX_DEFAULT_MODEL)
+                && subagent
+                    .get("model")
+                    .and_then(Item::as_str)
+                    .is_some_and(|model| {
+                        model == CODEX_DEFAULT_MODEL || RETIRED_CODEX_SLUGS.contains(&model)
+                    })
+        })
+}
+
+fn legacy_model_for_label(label: &str) -> Option<&'static str> {
+    CODEX_MODELS
+        .iter()
+        .find(|model| model.label == label)
+        .map(|model| model.upstream)
+        .or_else(|| {
+            Some(match label {
+                "GPT 6 Astra" => "gpt-6-astra",
+                "GPT 6 Sol" => "gpt-6-sol",
+                "GPT 5.6 Sol" => "gpt-5.6-sol",
+                "GPT 5.6 Terra" => "gpt-5.6-terra",
+                "GPT 5.6 Luna" => "gpt-5.6-luna",
+                "GPT 6.1 Sol" => "gpt-6.1-sol",
+                "GPT 5.5" => "gpt-5.5",
+                _ => return None,
+            })
         })
 }
 
@@ -731,11 +755,7 @@ fn is_legacy_profiles(document: &DocumentMut) -> bool {
 
     matches!(profiles.len(), 4 | 5)
         && profiles.iter().all(|(label, item)| {
-            let model = CODEX_MODELS
-                .iter()
-                .find(|model| model.label == label)
-                .map(|model| model.upstream)
-                .or_else(|| (label == "GPT 5.5").then_some("gpt-5.5"));
+            let model = legacy_model_for_label(label);
             model.is_some()
                 && item.as_table().is_some_and(|profile| {
                     profile.len() == 2
@@ -759,10 +779,13 @@ fn desktop_providers_value() -> Value {
 
 #[cfg(test)]
 fn legacy_desktop_providers() -> Value {
-    let model_providers = CODEX_MODELS
+    let mut model_providers = CODEX_MODELS
         .iter()
         .map(|model| (model.upstream.to_string(), Value::String("auranion".into())))
         .collect::<Map<_, _>>();
+    for slug in RETIRED_CODEX_SLUGS {
+        model_providers.insert((*slug).into(), Value::String("auranion".into()));
+    }
     json!({
         "version": 1,
         "default_provider": "openai",
@@ -1397,7 +1420,7 @@ mod tests {
                 &catalog,
                 &json!({"user": true, "models": [
                     {"slug": "gpt-6-luna", "priority": -10},
-                    {"slug": "gpt-6-astra", "display_name": "broken", "extra": "keep"},
+                    {"slug": "gpt-6.2-astra", "display_name": "broken", "extra": "keep"},
                     {"slug": "gpt-6-astra"}, {"slug": "gpt-5.5"}
                 ]}),
             )
@@ -1586,7 +1609,7 @@ mod tests {
         fs::create_dir_all(catalog.parent().unwrap()).unwrap();
         fs::write(
             &config,
-            "model = \"cx/gpt-6-sol\"\nmodel_provider = \"auranion\"\n",
+            "model = \"cx/gpt-6.2-sol\"\nmodel_provider = \"auranion\"\n",
         )
         .unwrap();
         fs::write(&catalog, "{\"models\":[]}").unwrap();
