@@ -1,11 +1,11 @@
 # Auranion Config — current architecture
 
-Updated: 2026-09-24. Package/binary: `auranion`, version 0.3.28. Auto-update changes are local/unreleased.
+Updated: 2026-11-29. Package/binary: `auranion`, version 0.3.33.
 
 ## Catalogs
 
-- Claude Code and Claude Desktop: Fable 5.1, Opus 5.5, Sonnet 5.5, Haiku 5.5, strongest to lightest.
-- Codex CLI and Codex Desktop: GPT 6 Astra, GPT 6 Sol, Terra, Luna, strongest to lightest.
+- Claude Code and Claude Desktop: Fable 5.2, Opus 5.5, Sonnet 5.5, Haiku 5.5, strongest to lightest.
+- Codex CLI and Codex Desktop: GPT 6.2 Astra, GPT 6.2 Sol, GPT 6.1 Terra, GPT 6 Luna, strongest to lightest.
 - Model IDs pass unchanged to the gateway. Claude Code/Desktop receive the origin-only base `https://agent.auranion.com`; Codex/OpenCode/Hermes retain `https://agent.auranion.com/v1`. Gateway owns upstream routing, pools, fallback, and effort translation. See [COMBOS.md](COMBOS.md).
 - OpenCode and Hermes send four bare server-routed tier IDs, strongest to lightest: `gigachad`, `chad`, `sigma`, `alpha`. OpenCode's local provider/model selector remains `auranion/<tier>`; Hermes keeps provider `auranion` separately. Slash-prefixed wire IDs bypass gateway combo resolution. Reapply migrates retired namespaced tier defaults/selectors without changing unrelated providers. Upstream backends remain configured gateway-side. Hermes sets `discover_models: false` so its Auranion picker uses only these four tiers, not the gateway's full catalog. All four tiers advertise a fixed 256,000-token context in OpenCode (`limit.context`) and Hermes (`context_length`), per user request. Output limit is fixed at 64,000 tokens in OpenCode (`limit.output`), per user request; Hermes intentionally sets no output cap (server defaults apply). These client-side settings do not increase backend capacity.
 
@@ -13,13 +13,13 @@ Updated: 2026-09-24. Package/binary: `auranion`, version 0.3.28. Auto-update cha
 
 Claude Desktop retains direct third-party gateway config in `Claude-3p/configLibrary/<appliedId>.json`. Static `x-api-key` auth, discovery disabled, four ordered `inferenceModels`, `supports1m: false`. Owned profile metadata survives reapply. No localhost proxy or app modification.
 
-Claude Code writes user settings: ordered `modelPicker` (requires 2.1.242+), four-model allowlist, initial Fable selection, and native role env IDs. Permissions and unrelated settings remain. Higher-priority managed settings can override user config.
+Claude Code writes user settings: ordered `modelPicker` (requires 2.1.242+; Fable 5.2 requires 2.1.321+), four-model allowlist, initial Fable selection, and native role env IDs. Permissions and unrelated settings remain. Higher-priority managed settings can override user config.
 
 ## Codex native desktop and CLI
 
 Both use shared `CODEX_HOME` and native `model_provider`, `model`, `model_catalog_json` in `config.toml`. Selecting either integration selects Auranion for the shared home. Provider uses Responses HTTP and command authentication via installed `auranion provider-token`; no API key is written to Codex config. `auth.json`/ChatGPT OAuth are not replaced. Legacy auth is restored only when ownership and previous key match.
 
-Four catalog entries have native effort metadata, medium default, and increasing priorities. Tested backend supports max/ultra; native Ultra sends max upstream. Older enum-based backends may need upgrading.
+Four catalog entries have native effort metadata, medium default, and increasing priorities. The 6.2 catalog requires Codex CLI/Desktop around 0.171.0+; native Ultra sends max upstream, and Luna does not expose Ultra. Older backends may need upgrading.
 
 `desktop-model-providers.json` belonged to a patched-app integration, not stock desktop. It is no longer generated. Recorded managed fields are restored/removed, preserving user additions. Deprecated `preferred_auth_method` and active root `profile` selector are removed while enabled; profile definitions remain. Restart desktop and use a new thread after switching providers.
 
@@ -44,8 +44,8 @@ Updater uses nonblocking update/config locks, strict semver, HTTPS-only requests
 ## Verification scope
 
 - Rust unit/regression tests cover catalog order, reapply, stale entry removal, auth preservation, rollback/recovery, and updater error propagation.
-- `tests/codex-native.mjs` checks generated desktop-only config against installed backend: strict config parsing, provider selection, ordered `model/list`, command auth, and 23 model/effort requests in one thread to a local fixture.
-- Installed version inspected: OpenAI.Codex 26.915.3509.0; backend 0.155.0-alpha.9.
+- `tests/codex-native.mjs` checks generated desktop-only config against a compatible backend: strict config parsing, provider selection, ordered `model/list`, command auth, and every advertised model/effort request in one thread to a local fixture.
+- Previous native inspection: OpenAI.Codex 26.915.3509.0; backend 0.155.0-alpha.9. New 6.2 catalog compatibility is unverified on that installation.
 - Native fixture uses isolated temp config and fake credentials, not user config or live gateway.
 - Claude/Codex app UI interactions and live inference remain unverified; their installed configs were not changed during tier repair.
 - On 2026-09-21, all four bare OpenCode/Hermes tier IDs returned HTTP 200 with completion choices from the live gateway. Installed Hermes resolved all four through its native provider resolver in an isolated config home. Its native picker inventory also returned exactly these four in order for CLI, picker, refresh, and cached paths with discovery disabled; network/cache hooks were mocked and no credentials were used for that check. Local OpenCode/Hermes configs were backed up and repaired; native UI interactions remain unverified. Existing sessions may require tier reselection after restart.

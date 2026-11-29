@@ -67,13 +67,15 @@ try {
   const { config } = await request('config/read', { includeLayers: false, cwd: home });
   assert.equal(config.model_provider, 'auranion');
   const { data: models } = await request('model/list', { includeHidden: false, cursor: null, limit: 100 });
-  assert.deepEqual(models.map(m => m.model), ['gpt-6-astra', 'gpt-6.1-sol', 'gpt-5.6-terra', 'gpt-6-luna']);
+  assert.deepEqual(models.map(m => m.model), ['gpt-6.2-astra', 'gpt-6.2-sol', 'gpt-6.1-terra', 'gpt-6-luna']);
   const started = await request('thread/start', { cwd: home, ephemeral: true, approvalPolicy: 'never', sandbox: 'read-only' });
   assert.equal(started.modelProvider, 'auranion');
   for (const model of models) {
     const efforts = model.supportedReasoningEfforts.map(e => e.reasoningEffort);
-    assert.deepEqual(efforts, model.model === 'gpt-6-luna'
-      ? ['low', 'medium', 'high', 'xhigh', 'max'] : ['low', 'medium', 'high', 'xhigh', 'max', 'ultra']);
+    const expectedEfforts = model.model === 'gpt-6-luna'
+      ? ['low', 'medium', 'high', 'xhigh', 'max']
+      : ['low', 'medium', 'high', 'xhigh', 'max', 'ultra'];
+    assert.deepEqual(efforts, expectedEfforts);
     assert.equal(model.defaultReasoningEffort, 'medium');
     for (const effort of efforts) {
       const result = await request('turn/start', { threadId: started.thread.id, model: model.model, effort,
@@ -92,9 +94,9 @@ try {
       assert.equal(sent.body.reasoning.effort, effort === 'ultra' ? 'max' : effort);
     }
   }
-  assert.equal(requests.length, 23);
+  assert.equal(requests.length, models.reduce((total, model) => total + model.supportedReasoningEfforts.length, 0));
   assert(!notifications.some(n => /deprecat/i.test(JSON.stringify(n))), 'Deprecated configuration warning');
-  console.log('PASS: native provider, four-model order, command auth, and all 23 model/effort requests');
+  console.log(`PASS: native provider, four-model order, command auth, and all ${requests.length} model/effort requests`);
 } finally {
   if (child && child.exitCode === null) {
     const exited = new Promise(done => child.once('exit', done));

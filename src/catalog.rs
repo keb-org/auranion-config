@@ -29,12 +29,23 @@ pub struct Model {
     pub forced_effort: Option<&'static str>,
 }
 
-pub const FABLE_MODEL: &str = "claude-fable-5-1";
+pub const FABLE_MODEL: &str = "claude-fable-5-2";
 pub const OPUS_MODEL: &str = "claude-opus-5-5";
 pub const SONNET_MODEL: &str = "claude-sonnet-5-5";
 pub const HAIKU_MODEL: &str = "claude-haiku-5-5";
 
-pub const CODEX_DEFAULT_MODEL: &str = "gpt-6-astra";
+pub const CODEX_DEFAULT_MODEL: &str = "gpt-6.2-astra";
+
+// Previously generated Codex IDs. Keep these out of the managed catalog during migration.
+pub const RETIRED_CODEX_SLUGS: &[&str] = &[
+    "gpt-5.5",
+    "gpt-6-astra",
+    "gpt-6-sol",
+    "gpt-5.6-sol",
+    "gpt-5.6-terra",
+    "gpt-5.6-luna",
+    "gpt-6.1-sol",
+];
 
 // Stable server-routed tiers for OpenCode/Hermes, strongest to lightest.
 // Gateway owns upstream backends, pools, fallback, and effort translation;
@@ -48,14 +59,18 @@ pub const ALPHA_MODEL: &str = "alpha";
 // ponytail: fixed desktop slots; change IDs only when app catalogs change.
 // Upstream routing and effort translation belong to agent.auranion.com.
 pub const CLAUDE_DESKTOP_MODELS: &[(&str, &str)] = &[
-    ("claude-fable-5-1", "Claude Fable 5.1"),
+    ("claude-fable-5-2", "Claude Fable 5.2"),
     ("claude-opus-5-5", "Claude Opus 5.5"),
     ("claude-sonnet-5-5", "Claude Sonnet 5.5"),
     ("claude-haiku-5-5", "Claude Haiku 5.5"),
 ];
 
-pub const CODEX_DESKTOP_MODELS: &[&str] =
-    &["gpt-6-astra", "gpt-6.1-sol", "gpt-5.6-terra", "gpt-6-luna"];
+pub const CODEX_DESKTOP_MODELS: &[&str] = &[
+    "gpt-6.2-astra",
+    "gpt-6.2-sol",
+    "gpt-6.1-terra",
+    "gpt-6-luna",
+];
 
 pub const MODELS: &[Model] = &[
     Model {
@@ -134,17 +149,17 @@ pub const MODELS: &[Model] = &[
 
 pub const CODEX_MODELS: &[Model] = &[
     Model {
-        upstream: "gpt-6-astra",
-        label: "GPT 6 Astra",
+        upstream: "gpt-6.2-astra",
+        label: "GPT 6.2 Astra",
         desktop_alias: "claude-opus-4-8",
-        desktop_label: "GPT 6 Astra",
-        codex_desktop_alias: "gpt-6-astra",
+        desktop_label: "GPT 6.2 Astra",
+        codex_desktop_alias: "gpt-6.2-astra",
         codex_desktop_reasoning_efforts: &["low", "medium", "high", "xhigh", "max", "ultra"],
         score: None,
         context: Some(256_000),
         output: Some(128_000),
         reasoning: true,
-        reasoning_efforts: &["none", "minimal", "low", "medium", "high", "xhigh", "max"],
+        reasoning_efforts: &["low", "medium", "high", "xhigh", "max"],
         vision: true,
         audio: false,
         video: false,
@@ -152,17 +167,17 @@ pub const CODEX_MODELS: &[Model] = &[
         forced_effort: None,
     },
     Model {
-        upstream: "gpt-6.1-sol",
-        label: "GPT 6.1 Sol",
+        upstream: "gpt-6.2-sol",
+        label: "GPT 6.2 Sol",
         desktop_alias: "claude-opus-4-8",
-        desktop_label: "GPT 6.1 Sol",
-        codex_desktop_alias: "gpt-6.1-sol",
+        desktop_label: "GPT 6.2 Sol",
+        codex_desktop_alias: "gpt-6.2-sol",
         codex_desktop_reasoning_efforts: &["low", "medium", "high", "xhigh", "max", "ultra"],
         score: Some(59),
         context: Some(256_000),
         output: Some(128_000),
         reasoning: true,
-        reasoning_efforts: &["none", "minimal", "low", "medium", "high", "xhigh", "max"],
+        reasoning_efforts: &["low", "medium", "high", "xhigh", "max"],
         vision: true,
         audio: false,
         video: false,
@@ -170,17 +185,17 @@ pub const CODEX_MODELS: &[Model] = &[
         forced_effort: None,
     },
     Model {
-        upstream: "gpt-5.6-terra",
-        label: "GPT 5.6 Terra",
+        upstream: "gpt-6.1-terra",
+        label: "GPT 6.1 Terra",
         desktop_alias: "claude-opus-4-7",
-        desktop_label: "GPT 5.6 Terra",
-        codex_desktop_alias: "gpt-5.6-terra",
+        desktop_label: "GPT 6.1 Terra",
+        codex_desktop_alias: "gpt-6.1-terra",
         codex_desktop_reasoning_efforts: &["low", "medium", "high", "xhigh", "max", "ultra"],
         score: Some(56),
         context: Some(256_000),
         output: Some(128_000),
         reasoning: true,
-        reasoning_efforts: &["none", "minimal", "low", "medium", "high", "xhigh", "max"],
+        reasoning_efforts: &["none", "low", "medium", "high", "xhigh", "max"],
         vision: true,
         audio: false,
         video: false,
@@ -198,7 +213,7 @@ pub const CODEX_MODELS: &[Model] = &[
         context: Some(256_000),
         output: Some(128_000),
         reasoning: true,
-        reasoning_efforts: &["none", "minimal", "low", "medium", "high", "xhigh", "max"],
+        reasoning_efforts: &["low", "medium", "high", "xhigh", "max"],
         vision: true,
         audio: false,
         video: false,
@@ -224,7 +239,7 @@ mod tests {
 
     #[test]
     fn claude_code_roles_match_gateway_tiers() {
-        assert_eq!(FABLE_MODEL, "claude-fable-5-1");
+        assert_eq!(FABLE_MODEL, "claude-fable-5-2");
         assert_eq!(OPUS_MODEL, "claude-opus-5-5");
         assert_eq!(SONNET_MODEL, "claude-sonnet-5-5");
         assert_eq!(HAIKU_MODEL, "claude-haiku-5-5");
@@ -292,9 +307,9 @@ mod tests {
     #[test]
     fn codex_desktop_aliases_route_to_verified_targets() {
         let expected = [
-            ("gpt-6-astra", "gpt-6-astra"),
-            ("gpt-6.1-sol", "gpt-6.1-sol"),
-            ("gpt-5.6-terra", "gpt-5.6-terra"),
+            ("gpt-6.2-astra", "gpt-6.2-astra"),
+            ("gpt-6.2-sol", "gpt-6.2-sol"),
+            ("gpt-6.1-terra", "gpt-6.1-terra"),
             ("gpt-6-luna", "gpt-6-luna"),
         ];
         let aliases: HashSet<_> = CODEX_MODELS
@@ -315,15 +330,15 @@ mod tests {
     fn codex_desktop_efforts_match_verified_native_contracts() {
         let expected = [
             (
-                "gpt-6-astra",
+                "gpt-6.2-astra",
                 &["low", "medium", "high", "xhigh", "max", "ultra"] as &[&str],
             ),
             (
-                "gpt-6.1-sol",
+                "gpt-6.2-sol",
                 &["low", "medium", "high", "xhigh", "max", "ultra"],
             ),
             (
-                "gpt-5.6-terra",
+                "gpt-6.1-terra",
                 &["low", "medium", "high", "xhigh", "max", "ultra"],
             ),
             ("gpt-6-luna", &["low", "medium", "high", "xhigh", "max"]),
@@ -337,6 +352,24 @@ mod tests {
                 efforts,
                 "{alias} effort set mismatch"
             );
+        }
+    }
+
+    #[test]
+    fn codex_catalog_keeps_client_safe_limits() {
+        for model in CODEX_MODELS {
+            assert_eq!(model.context, Some(256_000));
+            assert_eq!(model.output, Some(128_000));
+        }
+    }
+
+    #[test]
+    fn codex_62_api_efforts_exclude_unsupported_values() {
+        for model in CODEX_MODELS {
+            if model.upstream.starts_with("gpt-6.2-") {
+                assert!(!model.reasoning_efforts.contains(&"none"));
+                assert!(!model.reasoning_efforts.contains(&"minimal"));
+            }
         }
     }
 }
